@@ -24,11 +24,13 @@ Protótipo de Sistema de Controle de Vendas implementado inteiramente em Python,
 
 ```
 sales_cli/
-├── main.py          # Interface CLI e menu principal
-├── database.py      # Gerenciamento do banco de dados SQLite
-├── sales.db         # Banco de dados (criado automaticamente)
-├── .gitignore       # Arquivos ignorados pelo Git
-└── README.md        # Este arquivo
+├── README.md
+├── sales_cli/
+│   ├── main.py       # Entry point da aplicação
+│   ├── database.py   # Camada de banco de dados
+│   ├── services.py   # Lógica de negócio (produtos e vendas)
+│   └── ui.py         # Interface do usuário (menus, inputs, displays)
+└── sales.db          # Banco de dados SQLite (gerado automaticamente)
 ```
 
 ## 🚀 Como Executar
@@ -37,7 +39,7 @@ sales_cli/
 
 2. **Execute o sistema**:
 ```bash
-python main.py
+python sales_cli/main.py
 ```
 
 O banco de dados `sales.db` será criado automaticamente na primeira execução.
@@ -133,5 +135,9 @@ O sistema utiliza SQLite com três tabelas principais:
 O projeto foi desenvolvido com foco em:
 - Simplicidade e clareza de código
 - Boas práticas de programação
-- Estrutura modular (separação de responsabilidades)
+- Estrutura modular com separação de responsabilidades:
+  - **ui.py**: Responsável por toda a interação com o usuário
+  - **services.py**: Implementa a lógica de negócio
+  - **database.py**: Gerencia a camada de dados
+  - **main.py**: Orquestra o fluxo da aplicação
 - Experiência do usuário via CLI
