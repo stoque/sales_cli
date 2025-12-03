@@ -1,9 +1,3 @@
-#!/usr/bin/env python3
-"""
-Sistema de Controle de Vendas - CLI
-Sistema simples para gerenciar produtos e vendas via linha de comando
-"""
-
 from database import Database
 from ui import clear_screen, show_main_menu
 from services import (
@@ -13,10 +7,12 @@ from services import (
     view_sale,
     list_sales,
 )
+from seed import seed_if_empty
 
 
 def main():
     db = Database()
+    seed_if_empty()
     
     while True:
         show_main_menu()

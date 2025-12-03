@@ -15,7 +15,6 @@ class Database:
         conn = self.get_connection()
         cursor = conn.cursor()
         
-        # Tabela de produtos
         cursor.execute('''
             CREATE TABLE IF NOT EXISTS products (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -25,7 +24,6 @@ class Database:
             )
         ''')
         
-        # Tabela de vendas
         cursor.execute('''
             CREATE TABLE IF NOT EXISTS sales (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -34,7 +32,6 @@ class Database:
             )
         ''')
         
-        # Tabela de itens da venda
         cursor.execute('''
             CREATE TABLE IF NOT EXISTS sale_items (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -92,6 +89,15 @@ class Database:
         )
         conn.commit()
         conn.close()
+
+    def count_products(self):
+        """Retorna o número de produtos cadastrados"""
+        conn = self.get_connection()
+        cursor = conn.cursor()
+        cursor.execute("SELECT COUNT(*) FROM products")
+        count = cursor.fetchone()[0]
+        conn.close()
+        return count
 
     def create_sale(self, items):
         """
