@@ -71,77 +71,144 @@ def list_products(db):
         print(f"{product_id:<5} {name:<30} R$ {price:>8.2f} {stock:>8}")
 
 
-def make_sale(db):
-    """Realiza uma nova venda"""
-    print("\n--- REALIZAR VENDA ---")
-    
-    # Mostrar produtos disponíveis
-    products = db.list_products()
-    
-    if not products:
-        print("Nenhum produto cadastrado. Cadastre produtos primeiro.")
-        return
-    
+def display_available_products(products):
+    """Exibe a lista de produtos disponíveis"""
     print("\nProdutos disponíveis:")
     print(f"{'ID':<5} {'Nome':<30} {'Preço':<12} {'Estoque':<10}")
     print("-" * 60)
     
-    for product in products:
-        product_id, name, price, stock = product
+    for product_id, name, price, stock in products:
         print(f"{product_id:<5} {name:<30} R$ {price:>8.2f} {stock:>8}")
+
+
+def get_product_id_from_user():
+    """Solicita o ID do produto ao usuário"""
+    try:
+        return int(input("\nID do produto: "))
+    except ValueError:
+        print("Valor inválido!")
+        return None
+
+
+def get_quantity_from_user():
+    """Solicita a quantidade ao usuário"""
+    try:
+        quantity = int(input("Quantidade: "))
+        if quantity <= 0:
+            print("Quantidade deve ser maior que zero!")
+            return None
+        return quantity
+    except ValueError:
+        print("Valor inválido!")
+        return None
+
+
+def add_item_to_cart(db, items):
+    """Adiciona um item ao carrinho de vendas"""
+    product_id = get_product_id_from_user()
     
-    # Coletar itens da venda
+    if product_id is None:
+        return False
+    
+    if product_id == 0:
+        return True  # Sinaliza finalização
+    
+    product = db.get_product(product_id)
+    if not product:
+        print("Produto não encontrado!")
+        return False
+    
+    quantity = get_quantity_from_user()
+    if quantity is None:
+        return False
+    
+    items.append((product_id, quantity))
+    print(f"✓ {quantity}x {product[1]} adicionado")
+    return False
+
+
+def collect_sale_items(db):
+    """Coleta os itens da venda do usuário"""
     items = []
     print("\nAdicione produtos à venda (digite 0 no ID para finalizar):")
     
     while True:
-        try:
-            product_id = int(input("\nID do produto: "))
-            
-            if product_id == 0:
-                break
-            
-            # Verificar se produto existe
-            product = db.get_product(product_id)
-            if not product:
-                print("Produto não encontrado!")
-                continue
-            
-            quantity = int(input("Quantidade: "))
-            if quantity <= 0:
-                print("Quantidade deve ser maior que zero!")
-                continue
-            
-            items.append((product_id, quantity))
-            print(f"✓ {quantity}x {product[1]} adicionado")
-            
-        except ValueError:
-            print("Valor inválido!")
+        should_finish = add_item_to_cart(db, items)
+        if should_finish:
+            break
     
+    return items
+
+
+def calculate_sale_summary(db, items):
+    """Calcula e retorna o resumo da venda"""
+    summary = []
+    total = 0
+    
+    for product_id, quantity in items:
+        product = db.get_product(product_id)
+        _, name, price, _ = product
+        subtotal = price * quantity
+        total += subtotal
+        summary.append({
+            'quantity': quantity,
+            'name': name,
+            'price': price,
+            'subtotal': subtotal
+        })
+    
+    return summary, total
+
+
+def display_sale_summary(summary, total):
+    """Exibe o resumo da venda"""
+    print("\n--- RESUMO DA VENDA ---")
+    
+    for item in summary:
+        print(f"{item['quantity']}x {item['name']:<30} "
+              f"R$ {item['price']:>8.2f} = R$ {item['subtotal']:>8.2f}")
+    
+    print("-" * 60)
+    print(f"{'TOTAL':<40} R$ {total:>8.2f}")
+
+
+def confirm_sale():
+    """Solicita confirmação da venda ao usuário"""
+    response = input("\nConfirmar venda? (s/n): ").lower()
+    return response == 's'
+
+
+def process_sale(db, items):
+    """Processa a venda confirmada"""
+    sale_id = db.create_sale(items)
+    
+    if sale_id:
+        print(f"\n✓ Venda realizada com sucesso! ID: {sale_id}")
+    else:
+        print("\n✗ Erro ao realizar venda.")
+
+
+def make_sale(db):
+    """Realiza uma nova venda"""
+    print("\n--- REALIZAR VENDA ---")
+    
+    products = db.list_products()
+    if not products:
+        print("Nenhum produto cadastrado. Cadastre produtos primeiro.")
+        return
+    
+    display_available_products(products)
+    
+    items = collect_sale_items(db)
     if not items:
         print("Nenhum item adicionado. Venda cancelada.")
         return
     
-    # Confirmar venda
-    print("\n--- RESUMO DA VENDA ---")
-    temp_total = 0
-    for product_id, quantity in items:
-        product = db.get_product(product_id)
-        subtotal = product[2] * quantity
-        temp_total += subtotal
-        print(f"{quantity}x {product[1]:<30} R$ {product[2]:>8.2f} = R$ {subtotal:>8.2f}")
+    summary, total = calculate_sale_summary(db, items)
+    display_sale_summary(summary, total)
     
-    print("-" * 60)
-    print(f"{'TOTAL':<40} R$ {temp_total:>8.2f}")
-    
-    confirm = input("\nConfirmar venda? (s/n): ").lower()
-    
-    if confirm == 's':
-        sale_id = db.create_sale(items)
-        if sale_id:
-            print(f"\n✓ Venda realizada com sucesso! ID: {sale_id}")
-        else:
-            print("\n✗ Erro ao realizar venda.")
+    if confirm_sale():
+        process_sale(db, items)
     else:
         print("Venda cancelada.")
 
